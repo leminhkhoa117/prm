@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "990132784887",
+    "project_id": "cityfix-7a28e",
+    "storage_bucket": "cityfix-7a28e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:990132784887:android:0463e808fd2ddfca43cdf2",
+        "android_client_info": {
+          "package_name": "com.example.prmproject"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDu9CHv7BOx9Jm48Mr4SwDrZEJO_sgx7AY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
