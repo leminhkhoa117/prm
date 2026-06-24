@@ -38,7 +38,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     // Điền sẵn thông tin từ tài khoản user
     final auth = context.read<AuthProvider>();
     _nameController.text = auth.userFullName;
-    _phoneController.text = auth.user?.phoneNumber ?? '';
+    _phoneController.text = auth.userPhoneNumber ?? auth.user?.phoneNumber ?? '';
+    _addressController.text = auth.userAddress ?? '';
   }
 
   @override

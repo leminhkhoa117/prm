@@ -62,8 +62,33 @@ class _OrderListScreenState extends State<OrderListScreen>
       ),
       body: Consumer<OrderProvider>(
         builder: (ctx, orderProvider, _) {
-          if (orderProvider.isLoading) {
+          if (orderProvider.isLoading && orderProvider.orders.isEmpty) {
             return const Center(child: CircularProgressIndicator(color: AppColors.primary));
+          }
+          if (orderProvider.error != null && orderProvider.orders.isEmpty) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(Icons.error_outline_rounded, color: AppColors.danger, size: 48),
+                    const SizedBox(height: 16),
+                    Text('Lỗi: ${orderProvider.error}', 
+                      textAlign: TextAlign.center,
+                      style: AppTextStyles.bodyMedium.copyWith(color: AppColors.danger)),
+                    const SizedBox(height: 16),
+                    ElevatedButton(
+                      onPressed: () {
+                        final userId = context.read<AuthProvider>().user?.uid;
+                        if (userId != null) orderProvider.fetchUserOrders(userId);
+                      },
+                      child: const Text('Thử lại'),
+                    ),
+                  ],
+                ),
+              ),
+            );
           }
           return TabBarView(
             controller: _tabController,

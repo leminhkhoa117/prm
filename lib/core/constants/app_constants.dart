@@ -77,6 +77,15 @@ class AppConstants {
     {'name': 'Nâu',   'hex': '#795548'},
     {'name': 'Xám',   'hex': '#9E9E9E'},
     {'name': 'Kem',   'hex': '#FFF8E7'},
+    {'name': 'Xanh navy', 'hex': '#000080'},
+    {'name': 'Xanh mint', 'hex': '#B2DDB6'},
+    {'name': 'Hồng nude', 'hex': '#EBB4B4'},
+    {'name': 'Nâu caramel', 'hex': '#8B5A2B'},
+    {'name': 'Xanh đậm', 'hex': '#1A237E'},
+    {'name': 'Xanh nhạt', 'hex': '#90CAF9'},
+    {'name': 'Xanh wash', 'hex': '#7986CB'},
+    {'name': 'Hoa văn xanh', 'hex': '#0D47A1'},
+    {'name': 'Hoa văn đỏ', 'hex': '#B71C1C'},
   ];
 
   // ============================================================

@@ -12,7 +12,20 @@
           "package_name": "com.example.prmproject"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "990132784887-lgsk34sslnjkr06g12krakfsj8j5h51b.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.prmproject",
+            "certificate_hash": "48b8facb1da8db2ff91d74378f28bfe3a4c2f8fc"
+          }
+        },
+        {
+          "client_id": "990132784887-dm4pm2qtq2tdidr4f1jlsa3mj5mmqc1g.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyDu9CHv7BOx9Jm48Mr4SwDrZEJO_sgx7AY"
@@ -20,7 +33,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "990132784887-dm4pm2qtq2tdidr4f1jlsa3mj5mmqc1g.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }

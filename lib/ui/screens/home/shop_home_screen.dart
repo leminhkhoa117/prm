@@ -2,14 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:badges/badges.dart' as badges;
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/constants/app_text_styles.dart';
 import '../../../providers/auth_provider.dart';
 import '../../../providers/product_provider.dart';
+import '../../../providers/notification_provider.dart';
 import '../../../data/models/product_model.dart';
 import '../product/product_list_screen.dart';
 import '../product/product_detail_screen.dart';
+import '../notifications/notifications_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -82,9 +85,33 @@ class _HomeScreenState extends State<HomeScreen> {
                   },
                 ),
                 // Notification Icon
-                IconButton(
-                  icon: const Icon(Icons.notifications_outlined, color: AppColors.textPrimary),
-                  onPressed: () {},
+                Consumer<NotificationProvider>(
+                  builder: (context, notifProvider, child) {
+                    final count = notifProvider.unreadCount;
+                    return IconButton(
+                      icon: badges.Badge(
+                        showBadge: count > 0,
+                        badgeContent: Text(
+                          count > 99 ? '99+' : count.toString(),
+                          style: const TextStyle(
+                              color: Colors.black, fontSize: 9, fontWeight: FontWeight.bold),
+                        ),
+                        badgeStyle: const badges.BadgeStyle(
+                          badgeColor: AppColors.primary,
+                          padding: EdgeInsets.all(4),
+                        ),
+                        child: const Icon(Icons.notifications_outlined, color: AppColors.textPrimary),
+                      ),
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const NotificationsScreen(),
+                          ),
+                        );
+                      },
+                    );
+                  },
                 ),
               ],
             ),
@@ -102,7 +129,15 @@ class _HomeScreenState extends State<HomeScreen> {
                     children: [
                       Text('Xin chào, $firstName 👋', style: AppTextStyles.headlineMedium),
                       const SizedBox(height: 4),
-                      Text('Khám phá thời trang mới nhất hôm nay', style: AppTextStyles.bodyMedium),
+                      if (productProvider.error != null)
+                        Container(
+                          padding: const EdgeInsets.all(8),
+                          margin: const EdgeInsets.only(top: 8),
+                          decoration: BoxDecoration(color: AppColors.danger.withOpacity(0.1), borderRadius: BorderRadius.circular(8)),
+                          child: Text('⚠️ Lưu ý: ${productProvider.error}', style: AppTextStyles.bodySmall.copyWith(color: AppColors.danger)),
+                        )
+                      else
+                        Text('Khám phá thời trang mới nhất hôm nay', style: AppTextStyles.bodyMedium),
                     ],
                   ),
                 ),
@@ -411,20 +446,23 @@ class _HomeScreenState extends State<HomeScreen> {
                 children: [
                   Text(product.name, style: AppTextStyles.titleMedium, maxLines: 1, overflow: TextOverflow.ellipsis),
                   const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      Text(
-                        '${_formatPrice(product.displayPrice)}đ',
-                        style: AppTextStyles.labelLarge.copyWith(color: AppColors.primary),
-                      ),
-                      if (product.isOnSale) ...[
-                        const SizedBox(width: 4),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
                         Text(
-                          '${_formatPrice(product.price)}đ',
-                          style: AppTextStyles.priceStrikethrough,
+                          '${_formatPrice(product.displayPrice)}đ',
+                          style: AppTextStyles.labelLarge.copyWith(color: AppColors.primary),
                         ),
+                        if (product.isOnSale) ...[
+                          const SizedBox(width: 4),
+                          Text(
+                            '${_formatPrice(product.price)}đ',
+                            style: AppTextStyles.priceStrikethrough,
+                          ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                   const SizedBox(height: 2),
                   Row(

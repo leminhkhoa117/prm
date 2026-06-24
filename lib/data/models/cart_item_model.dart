@@ -1,5 +1,7 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 class CartItemModel {
-  final int? id;           // SQLite auto-increment
+  final String? firestoreId; // Firestore document ID (thay thế SQLite int id)
   final String userId;
   final String productId;
   final String productName;
@@ -10,7 +12,7 @@ class CartItemModel {
   int quantity;
 
   CartItemModel({
-    this.id,
+    this.firestoreId,
     required this.userId,
     required this.productId,
     required this.productName,
@@ -23,9 +25,40 @@ class CartItemModel {
 
   double get subtotal => price * quantity;
 
+  /// Chuyển thành Map để lưu Firestore
+  Map<String, dynamic> toFirestore() {
+    return {
+      'userId': userId,
+      'productId': productId,
+      'productName': productName,
+      'price': price,
+      'imageUrl': imageUrl,
+      'size': size,
+      'color': color,
+      'quantity': quantity,
+      'updatedAt': FieldValue.serverTimestamp(),
+    };
+  }
+
+  /// Tạo từ Firestore document
+  factory CartItemModel.fromFirestore(DocumentSnapshot doc) {
+    final data = doc.data() as Map<String, dynamic>;
+    return CartItemModel(
+      firestoreId: doc.id,
+      userId: data['userId'] as String? ?? '',
+      productId: data['productId'] as String? ?? '',
+      productName: data['productName'] as String? ?? '',
+      price: (data['price'] as num?)?.toDouble() ?? 0.0,
+      imageUrl: data['imageUrl'] as String? ?? '',
+      size: data['size'] as String? ?? '',
+      color: data['color'] as String? ?? '',
+      quantity: data['quantity'] as int? ?? 1,
+    );
+  }
+
+  /// Giữ lại toMap() để tương thích với Wishlist (SQLite)
   Map<String, dynamic> toMap() {
     return {
-      if (id != null) 'id': id,
       'userId': userId,
       'productId': productId,
       'productName': productName,
@@ -37,9 +70,10 @@ class CartItemModel {
     };
   }
 
+  /// Giữ lại fromMap() để tương thích với Wishlist (SQLite)
   factory CartItemModel.fromMap(Map<String, dynamic> map) {
     return CartItemModel(
-      id: map['id'] as int?,
+      firestoreId: map['firestoreId'] as String?,
       userId: map['userId'] as String,
       productId: map['productId'] as String,
       productName: map['productName'] as String,
@@ -53,7 +87,7 @@ class CartItemModel {
 
   CartItemModel copyWith({int? quantity}) {
     return CartItemModel(
-      id: id,
+      firestoreId: firestoreId,
       userId: userId,
       productId: productId,
       productName: productName,

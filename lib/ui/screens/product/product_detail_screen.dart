@@ -295,6 +295,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                             final hexStr = (colorMap['hex'] as String).replaceFirst('#', '');
                             final color = Color(int.parse('FF$hexStr', radix: 16));
                             final isSelected = _selectedColor == colorName;
+                            final iconColor = color.computeLuminance() > 0.6 ? Colors.black : Colors.white;
                             return GestureDetector(
                               onTap: () => setState(() => _selectedColor = colorName),
                               child: AnimatedContainer(
@@ -309,7 +310,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                                   ),
                                   boxShadow: isSelected ? [BoxShadow(color: AppColors.primary.withValues(alpha: 0.4), blurRadius: 8)] : null,
                                 ),
-                                child: isSelected ? const Icon(Icons.check, color: Colors.white, size: 18) : null,
+                                child: isSelected ? Icon(Icons.check, color: iconColor, size: 18) : null,
                               ),
                             );
                           }).toList(),

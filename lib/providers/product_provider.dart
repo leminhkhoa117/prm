@@ -66,14 +66,21 @@ class ProductProvider extends ChangeNotifier {
           .orderBy('createdAt', descending: true)
           .get();
 
-      _allProducts = snapshot.docs
-          .map((doc) => ProductModel.fromFirestore(doc))
-          .toList();
+      final docs = snapshot.docs;
+      
+      if (docs.isEmpty) {
+        // Nếu Firestore trống, dùng dữ liệu mẫu
+        _allProducts = _getSampleProducts();
+      } else {
+        _allProducts = docs
+            .map((doc) => ProductModel.fromFirestore(doc))
+            .toList();
+      }
 
       _applyFilters();
     } catch (e) {
-      _error = 'Không thể tải sản phẩm: $e';
-      // Nếu Firestore chưa có data, dùng sản phẩm mẫu
+      _error = 'Lỗi tải sản phẩm: $e';
+      // Nếu lỗi (vừa thiếu index), dùng sản phẩm mẫu để app không bị trắng
       _allProducts = _getSampleProducts();
       _applyFilters();
     } finally {
@@ -282,6 +289,26 @@ class ProductProvider extends ChangeNotifier {
     }
   }
 
+  Future<bool> seedSampleProducts() async {
+    try {
+      final samples = _getSampleProducts();
+      for (var product in samples) {
+        // Sử dụng document ID cố định là product.id để tránh lặp dữ liệu
+        await _firestore
+            .collection(AppConstants.colProducts)
+            .doc(product.id)
+            .set(product.toFirestore());
+      }
+      _error = null;
+      await fetchProducts(); // Tải lại danh sách từ Firestore
+      return true;
+    } catch (e) {
+      _error = 'Lỗi seed dữ liệu: $e';
+      notifyListeners();
+      return false;
+    }
+  }
+
   // ============================================================
   // Sample Data (dùng khi Firestore chưa có data)
   // ============================================================
@@ -300,7 +327,7 @@ class ProductProvider extends ChangeNotifier {
       ProductModel(
         id: 'p002', name: 'Quần Palazzo Dạ Nhung', categoryId: 'quan',
         price: 1200000, salePrice: null,
-        images: ['https://images.unsplash.com/photo-1594938298603-c8148c4b3d25?w=600'],
+        images: ['https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQCNQIGNrIYZWwE9sqcDUMA46NixstgNviNwQ&s'],
         sizes: ['S', 'M', 'L'], colors: ['Đen', 'Nâu', 'Xám'],
         material: 'Da nhung cao cấp', description: 'Quần palazzo dáng suông, phong cách Âu.',
         careGuide: 'Giặt khô. Ủi nhiệt thấp.',

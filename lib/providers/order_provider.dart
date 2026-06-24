@@ -82,19 +82,67 @@ class OrderProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> updateOrderStatus(String orderId, String status) async {
+  Future<bool> updateOrderStatus(String orderId, String status) async {
     try {
       await _firestore.collection(AppConstants.colOrders).doc(orderId).update({'status': status});
+      
       final idx = _orders.indexWhere((o) => o.id == orderId);
       if (idx >= 0) {
-        // refresh
-        if (_orders[idx].userId.isNotEmpty) {
-          await fetchAllOrders();
+        final oldOrder = _orders[idx];
+        _orders[idx] = OrderModel(
+          id: oldOrder.id,
+          userId: oldOrder.userId,
+          userEmail: oldOrder.userEmail,
+          date: oldOrder.date,
+          status: status,
+          subtotal: oldOrder.subtotal,
+          discount: oldOrder.discount,
+          vatTax: oldOrder.vatTax,
+          shippingFee: oldOrder.shippingFee,
+          total: oldOrder.total,
+          shippingAddress: oldOrder.shippingAddress,
+          paymentMethod: oldOrder.paymentMethod,
+          items: oldOrder.items,
+          promoCode: oldOrder.promoCode,
+          payosOrderCode: oldOrder.payosOrderCode,
+        );
+
+        // Tự động tạo thông báo gửi tới khách hàng
+        final orderTitle = 'Cập nhật Đơn hàng #${orderId.length > 8 ? orderId.substring(0, 8).toUpperCase() : orderId.toUpperCase()}';
+        String orderBody = '';
+        switch (status) {
+          case 'processing':
+            orderBody = 'Đơn hàng của bạn đã được xác nhận và đang được chuẩn bị hàng.';
+            break;
+          case 'shipping':
+            orderBody = 'Đơn hàng của bạn đã được bàn giao cho bên vận chuyển và đang được giao tới bạn.';
+            break;
+          case 'delivered':
+            orderBody = 'Đơn hàng của bạn đã được giao thành công. Cảm ơn bạn đã mua sắm!';
+            break;
+          case 'cancelled':
+            orderBody = 'Đơn hàng của bạn đã bị hủy trên hệ thống.';
+            break;
+          default:
+            orderBody = 'Trạng thái đơn hàng của bạn đã thay đổi thành: ${AppConstants.statusLabels[status] ?? status}.';
         }
+
+        await _firestore.collection(AppConstants.colNotifications).add({
+          'userId': oldOrder.userId,
+          'title': orderTitle,
+          'body': orderBody,
+          'type': 'order',
+          'isRead': false,
+          'createdAt': Timestamp.now(),
+        });
+
+        notifyListeners();
       }
+      return true;
     } catch (e) {
       _error = e.toString();
       notifyListeners();
+      return false;
     }
   }
 }

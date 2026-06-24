@@ -72,7 +72,7 @@ class CartScreen extends StatelessWidget {
   Widget _buildCartItem(BuildContext context, CartProvider cart, CartItemModel item) {
     final userId = context.read<AuthProvider>().user?.uid ?? '';
     return Dismissible(
-      key: Key(item.id?.toString() ?? item.productId),
+      key: Key(item.firestoreId ?? item.productId),
       direction: DismissDirection.endToStart,
       background: Container(
         alignment: Alignment.centerRight,
@@ -284,12 +284,14 @@ class CartScreen extends StatelessWidget {
     );
   }
 
-  void _applyPromo(BuildContext context, CartProvider cart, String code) {
-    final success = cart.applyPromoCode(code);
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(success ? '✅ Áp dụng mã thành công!' : '❌ Mã giảm giá không hợp lệ'),
-      backgroundColor: success ? AppColors.accent : AppColors.danger,
-    ));
+  void _applyPromo(BuildContext context, CartProvider cart, String code) async {
+    final success = await cart.applyPromoCode(code);
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(success ? '✅ Áp dụng mã thành công!' : '❌ Mã giảm giá không hợp lệ'),
+        backgroundColor: success ? AppColors.accent : AppColors.danger,
+      ));
+    }
   }
 
   String _formatPrice(double price) {

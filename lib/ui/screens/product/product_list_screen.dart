@@ -161,6 +161,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
                       final hexStr = (colorMap['hex'] as String).replaceFirst('#', '');
                       final color = Color(int.parse('FF$hexStr', radix: 16));
                       final isSelected = _localSelectedColors.contains(colorName);
+                      final iconColor = color.computeLuminance() > 0.6 ? Colors.black : Colors.white;
                       return GestureDetector(
                         onTap: () => setSheetState(() {
                           isSelected ? _localSelectedColors.remove(colorName) : _localSelectedColors.add(colorName);
@@ -178,7 +179,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
                                 ),
                                 boxShadow: isSelected ? [BoxShadow(color: AppColors.primary.withValues(alpha: 0.4), blurRadius: 6)] : null,
                               ),
-                              child: isSelected ? const Icon(Icons.check, color: Colors.white, size: 16) : null,
+                              child: isSelected ? Icon(Icons.check, color: iconColor, size: 16) : null,
                             ),
                             const SizedBox(height: 4),
                             Text(colorName, style: AppTextStyles.labelSmall),

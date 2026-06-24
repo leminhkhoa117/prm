@@ -5,10 +5,12 @@ import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_text_styles.dart';
 import '../../providers/cart_provider.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/notification_provider.dart';
 import '../screens/home/shop_home_screen.dart';
 import '../screens/product/product_list_screen.dart';
 import '../screens/cart/cart_screen.dart';
 import '../screens/profile/profile_screen.dart';
+import '../screens/orders/order_list_screen.dart';
 
 class MainNavigation extends StatefulWidget {
   const MainNavigation({super.key});
@@ -24,17 +26,19 @@ class _MainNavigationState extends State<MainNavigation> {
     const HomeScreen(),
     const ProductListScreen(),
     const CartScreen(),
+    const OrderListScreen(),
     const ProfileScreen(),
   ];
 
   @override
   void initState() {
     super.initState();
-    // Load cart khi vào app
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final userId = context.read<AuthProvider>().user?.uid;
       if (userId != null) {
         context.read<CartProvider>().loadCart(userId);
+        // Bắt đầu lắng nghe thông báo real-time
+        context.read<NotificationProvider>().listenToNotifications(userId);
       }
     });
   }
@@ -68,10 +72,31 @@ class _MainNavigationState extends State<MainNavigation> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
-                _buildNavItem(index: 0, icon: Icons.home_outlined, activeIcon: Icons.home_rounded, label: 'Trang chủ'),
-                _buildNavItem(index: 1, icon: Icons.grid_view_outlined, activeIcon: Icons.grid_view_rounded, label: 'Cửa hàng'),
+                _buildNavItem(
+                  index: 0,
+                  icon: Icons.home_outlined,
+                  activeIcon: Icons.home_rounded,
+                  label: 'Trang chủ',
+                ),
+                _buildNavItem(
+                  index: 1,
+                  icon: Icons.grid_view_outlined,
+                  activeIcon: Icons.grid_view_rounded,
+                  label: 'Cửa hàng',
+                ),
                 _buildCartNavItem(cartCount),
-                _buildNavItem(index: 3, icon: Icons.person_outline_rounded, activeIcon: Icons.person_rounded, label: 'Hồ sơ'),
+                _buildNavItem(
+                  index: 3,
+                  icon: Icons.list_alt_outlined,
+                  activeIcon: Icons.list_alt_rounded,
+                  label: 'Đơn hàng',
+                ),
+                _buildNavItem(
+                  index: 4,
+                  icon: Icons.person_outline_rounded,
+                  activeIcon: Icons.person_rounded,
+                  label: 'Hồ sơ',
+                ),
               ],
             ),
           ),
@@ -130,14 +155,17 @@ class _MainNavigationState extends State<MainNavigation> {
               showBadge: count > 0,
               badgeContent: Text(
                 count > 99 ? '99+' : count.toString(),
-                style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                    color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold),
               ),
               badgeStyle: const badges.BadgeStyle(
                 badgeColor: AppColors.primary,
                 padding: EdgeInsets.all(4),
               ),
               child: Icon(
-                isActive ? Icons.shopping_bag_rounded : Icons.shopping_bag_outlined,
+                isActive
+                    ? Icons.shopping_bag_rounded
+                    : Icons.shopping_bag_outlined,
                 color: isActive ? AppColors.primary : AppColors.textMuted,
                 size: 24,
               ),

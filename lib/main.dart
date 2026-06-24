@@ -8,6 +8,7 @@ import 'providers/product_provider.dart';
 import 'providers/cart_provider.dart';
 import 'providers/order_provider.dart';
 import 'providers/notification_provider.dart';
+import 'providers/promo_provider.dart';
 import 'ui/screens/auth/auth_screen.dart';
 import 'ui/screens/main_navigation.dart';
 import 'ui/screens/admin/admin_dashboard_screen.dart';
@@ -30,6 +31,7 @@ void main() async {
         ChangeNotifierProvider(create: (_) => CartProvider()),
         ChangeNotifierProvider(create: (_) => OrderProvider()),
         ChangeNotifierProvider(create: (_) => NotificationProvider()),
+        ChangeNotifierProvider(create: (_) => PromoProvider()),
       ],
       child: const MonaFashionApp(),
     ),
