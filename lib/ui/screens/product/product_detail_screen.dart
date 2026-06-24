@@ -14,7 +14,7 @@ import '../../../data/models/cart_item_model.dart';
 import '../../../providers/product_provider.dart';
 import '../../../providers/cart_provider.dart';
 import '../../../providers/auth_provider.dart';
-import '../../../data/database/database_helper.dart';
+import '../../../providers/wishlist_provider.dart';
 
 class ProductDetailScreen extends StatefulWidget {
   final ProductModel product;
@@ -31,7 +31,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
   String? _selectedSize;
   String? _selectedColor;
   int _quantity = 1;
-  bool _isWishlisted = false;
   bool _addingToCart = false;
   late TabController _tabController;
   List<ReviewModel> _reviews = [];
@@ -45,7 +44,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     if (widget.product.sizes.isNotEmpty) _selectedSize = widget.product.sizes.first;
     if (widget.product.colors.isNotEmpty) _selectedColor = widget.product.colors.first;
     _loadReviews();
-    _checkWishlist();
   }
 
   @override
@@ -60,25 +58,28 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     if (mounted) setState(() { _reviews = reviews; _loadingReviews = false; });
   }
 
-  Future<void> _checkWishlist() async {
-    final userId = context.read<AuthProvider>().user?.uid;
-    if (userId == null) return;
-    final ids = await DatabaseHelper.instance.getWishlistProductIds(userId);
-    if (mounted) setState(() => _isWishlisted = ids.contains(widget.product.id));
-  }
-
   Future<void> _toggleWishlist() async {
     final userId = context.read<AuthProvider>().user?.uid;
     if (userId == null) return;
-    if (_isWishlisted) {
-      await DatabaseHelper.instance.removeFromWishlist(userId, widget.product.id);
-    } else {
-      await DatabaseHelper.instance.addToWishlist(userId, widget.product.id);
-    }
-    setState(() => _isWishlisted = !_isWishlisted);
+
+    final wishlistProvider = context.read<WishlistProvider>();
+    final isFav = wishlistProvider.isFavorite(widget.product.id);
+
+    await wishlistProvider.toggleFavorite(widget.product.id, userId);
+
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(_isWishlisted ? 'Đã thêm vào yêu thích ❤️' : 'Đã bỏ yêu thích'),
+        content: Row(
+          children: [
+            Icon(
+              !isFav ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+              color: !isFav ? AppColors.danger : Colors.white,
+              size: 16,
+            ),
+            const SizedBox(width: 8),
+            Text(!isFav ? 'Đã thêm vào yêu thích' : 'Đã bỏ yêu thích'),
+          ],
+        ),
         backgroundColor: AppColors.surface,
         duration: const Duration(seconds: 1),
       ));
@@ -168,20 +169,25 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
           ),
         ),
         actions: [
-          GestureDetector(
-            onTap: _toggleWishlist,
-            child: Container(
-              margin: const EdgeInsets.all(8),
-              decoration: BoxDecoration(color: AppColors.overlay, shape: BoxShape.circle),
-              child: Padding(
-                padding: const EdgeInsets.all(8),
-                child: Icon(
-                  _isWishlisted ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-                  color: _isWishlisted ? AppColors.danger : Colors.white,
-                  size: 20,
+          Consumer<WishlistProvider>(
+            builder: (context, wishlistProvider, child) {
+              final isWishlisted = wishlistProvider.isFavorite(widget.product.id);
+              return GestureDetector(
+                onTap: _toggleWishlist,
+                child: Container(
+                  margin: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(color: AppColors.overlay, shape: BoxShape.circle),
+                  child: Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: Icon(
+                      isWishlisted ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                      color: isWishlisted ? AppColors.danger : Colors.white,
+                      size: 20,
+                    ),
+                  ),
                 ),
-              ),
-            ),
+              );
+            },
           ),
         ],
       ),

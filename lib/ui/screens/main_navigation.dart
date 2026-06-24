@@ -6,6 +6,7 @@ import '../../core/constants/app_text_styles.dart';
 import '../../providers/cart_provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/notification_provider.dart';
+import '../../providers/wishlist_provider.dart';
 import '../screens/home/shop_home_screen.dart';
 import '../screens/product/product_list_screen.dart';
 import '../screens/cart/cart_screen.dart';
@@ -39,6 +40,7 @@ class _MainNavigationState extends State<MainNavigation> {
         context.read<CartProvider>().loadCart(userId);
         // Bắt đầu lắng nghe thông báo real-time
         context.read<NotificationProvider>().listenToNotifications(userId);
+        context.read<WishlistProvider>().loadWishlist(userId);
       }
     });
   }

@@ -7,7 +7,10 @@ import '../../../core/constants/app_constants.dart';
 import '../../../core/constants/app_text_styles.dart';
 import '../../../data/models/product_model.dart';
 import '../../../providers/product_provider.dart';
+import '../../../providers/wishlist_provider.dart';
+import '../../../providers/auth_provider.dart';
 import 'product_detail_screen.dart';
+
 
 class ProductListScreen extends StatefulWidget {
   final String? initialCategory;
@@ -558,6 +561,40 @@ class _ProductListScreenState extends State<ProductListScreen> {
                           child: const Text('MỚI', style: TextStyle(color: Colors.black, fontSize: 10, fontWeight: FontWeight.w700)),
                         ),
                       ),
+                    // Favorite button
+                    Positioned(
+                      top: 8,
+                      right: 8,
+                      child: Consumer<WishlistProvider>(
+                        builder: (context, wishlistProvider, _) {
+                          final isFav = wishlistProvider.isFavorite(product.id);
+                          final userId = context.read<AuthProvider>().user?.uid;
+                          return GestureDetector(
+                            onTap: () {
+                              if (userId != null) {
+                                wishlistProvider.toggleFavorite(product.id, userId);
+                              } else {
+                                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                                  content: Text('Vui lòng đăng nhập để lưu sản phẩm yêu thích'),
+                                ));
+                              }
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.all(5),
+                              decoration: BoxDecoration(
+                                color: Colors.black.withValues(alpha: 0.4),
+                                shape: BoxShape.circle,
+                              ),
+                              child: Icon(
+                                isFav ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                                color: isFav ? AppColors.danger : Colors.white,
+                                size: 16,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
                   ],
                 ),
               ),

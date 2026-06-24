@@ -11,6 +11,7 @@ import '../../../providers/auth_provider.dart';
 import '../../../providers/cart_provider.dart';
 import '../../../providers/notification_provider.dart';
 import '../../../providers/order_provider.dart';
+import '../../../providers/wishlist_provider.dart';
 import '../wishlist/wishlist_screen.dart';
 import '../orders/order_list_screen.dart';
 import '../notifications/notifications_screen.dart';
@@ -467,6 +468,7 @@ class ProfileScreen extends StatelessWidget {
               Navigator.pop(ctx);
               context.read<NotificationProvider>().stopListening();
               context.read<CartProvider>().stopListening();
+              context.read<WishlistProvider>().clearLocal();
               context.read<AuthProvider>().signOut();
             },
             style: ElevatedButton.styleFrom(

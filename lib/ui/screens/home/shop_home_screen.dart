@@ -9,6 +9,7 @@ import '../../../core/constants/app_text_styles.dart';
 import '../../../providers/auth_provider.dart';
 import '../../../providers/product_provider.dart';
 import '../../../providers/notification_provider.dart';
+import '../../../providers/wishlist_provider.dart';
 import '../../../data/models/product_model.dart';
 import '../product/product_list_screen.dart';
 import '../product/product_detail_screen.dart';
@@ -133,7 +134,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         Container(
                           padding: const EdgeInsets.all(8),
                           margin: const EdgeInsets.only(top: 8),
-                          decoration: BoxDecoration(color: AppColors.danger.withOpacity(0.1), borderRadius: BorderRadius.circular(8)),
+                          decoration: BoxDecoration(color: AppColors.danger.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(8)),
                           child: Text('⚠️ Lưu ý: ${productProvider.error}', style: AppTextStyles.bodySmall.copyWith(color: AppColors.danger)),
                         )
                       else
@@ -434,6 +435,40 @@ class _HomeScreenState extends State<HomeScreen> {
                           child: Text('MỚI', style: AppTextStyles.labelSmall.copyWith(color: Colors.black, fontWeight: FontWeight.w700)),
                         ),
                       ),
+                    // Favorite button
+                    Positioned(
+                      top: 8,
+                      right: 8,
+                      child: Consumer<WishlistProvider>(
+                        builder: (context, wishlistProvider, _) {
+                          final isFav = wishlistProvider.isFavorite(product.id);
+                          final userId = context.read<AuthProvider>().user?.uid;
+                          return GestureDetector(
+                            onTap: () {
+                              if (userId != null) {
+                                wishlistProvider.toggleFavorite(product.id, userId);
+                              } else {
+                                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                                  content: Text('Vui lòng đăng nhập để lưu sản phẩm yêu thích'),
+                                ));
+                              }
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.all(5),
+                              decoration: BoxDecoration(
+                                color: Colors.black.withValues(alpha: 0.4),
+                                shape: BoxShape.circle,
+                              ),
+                              child: Icon(
+                                isFav ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                                color: isFav ? AppColors.danger : Colors.white,
+                                size: 16,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
                   ],
                 ),
               ),
